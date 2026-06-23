@@ -2,69 +2,93 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 # ==============================================================================
-# 1. ÁREA DE EDIÇÃO DE TEXTOS (Altere os valores abaixo conforme desejar)
+# 1. CONFIGURAÇÃO DA PÁGINA E HACK DE ESPAÇAMENTO STREAMLIT
+# ==============================================================================
+st.set_page_config(page_title="Construtor Visual", layout="wide")
+
+# Hack para esconder margens, headers e footers padrões do Streamlit
+st.markdown("""
+    <style>
+        .block-container {
+            padding-top: 0rem !important;
+            padding-bottom: 0rem !important;
+            padding-left: 0rem !important;
+            padding-right: 0rem !important;
+            max-width: 100% !important;
+        }
+        header { display: none !important; }
+        footer { display: none !important; }
+        #MainMenu { display: none !important; }
+    </style>
+""", unsafe_allow_html=True)
+
+# ==============================================================================
+# 2. ÁREA DE EDIÇÃO DE TEXTOS
 # ==============================================================================
 TEXTOS = {
     "TITULO_PAGINA": "Construtor Visual Interativo",
     "TITULO_APP": "🧩 Construtor Visual Profissional",
-    "INSTRUCOES": "**Instruções:** Adicione figuras e conecte arrastando as bordas azuis. Clique nos elementos para editá-los. Clique no espaço vazio para alterar a cor do plano de trabalho.",
+    "INSTRUCOES": "Adicione figuras e conecte arrastando as bordas azuis. Clique nos elementos para editar ou no fundo para mudar a cor.",
     
-    # Botões da Barra de Ferramentas
     "BTN_RETANGULO": "⬜ Retângulo",
     "BTN_LOSANGO": "🔷 Losango",
     "BTN_CIRCULO": "⚪ Círculo",
     "BTN_PARALELOGRAMO": "▱ Paralelogramo",
-    "BTN_IMAGEM": "🖼️ Inserir Imagem",
+    "BTN_IMAGEM": "🖼️ Imagem",
     
     "BTN_ABRIR": "📂 Abrir",
-    "BTN_SALVAR": "💾 Salvar Projeto",
-    "BTN_IMG_EXPORT": "📸 Salvar Imagem",
-    "BTN_PDF_EXPORT": "📄 Salvar PDF",
+    "BTN_SALVAR": "💾 Salvar",
+    "BTN_IMG_EXPORT": "📸 PNG",
+    "BTN_PDF_EXPORT": "📄 PDF",
     "BTN_LIMPAR": "🗑 Limpar Tudo",
     
-    # Propriedades do Cenário
     "TITULO_SIDEBAR_CANVAS": "Propriedades do Cenário",
-    "LBL_CANVAS_BG": "Cor do Plano de Trabalho",
+    "LBL_CANVAS_BG": "Cor do Fundo",
     
-    # Propriedades de Figuras
     "TITULO_SIDEBAR_SHAPE": "Propriedades da Figura",
     "LBL_BG_COR": "Cor de Fundo",
     "LBL_BORDER_COR": "Cor da Borda",
-    "LBL_OPACITY": "Transparência do Elemento",
+    "LBL_OPACITY": "Transparência",
     "LBL_LINK": "Link (URL)",
     "PLACEHOLDER_LINK": "ex: https://google.com",
     "BTN_ACESSAR_LINK": "🌐 Acessar Link",
     "BTN_EXCLUIR_FIGURA": "🗑 Excluir Figura",
     
-    # Propriedades de Texto
     "LBL_TEXT_COLOR": "Cor do Texto",
     "LBL_TEXT_SIZE": "Tamanho da Fonte",
 
-    # Propriedades de Linhas
     "TITULO_SIDEBAR_CONN": "Propriedades da Linha",
     "LBL_LINE_COR": "Cor da Flecha",
-    "LBL_LINE_THICKNESS": "Espessura da Linha",
+    "LBL_LINE_THICKNESS": "Espessura",
     "BTN_EXCLUIR_LINHA": "🗑 Excluir Linha",
     
     "TEXTO_NOVO_TOPICO": "Novo Tópico"
 }
 
 # ==============================================================================
-# 2. CÓDIGO CSS (Estilos visuais do ambiente)
+# 3. CÓDIGO CSS (Visuais do ambiente)
 # ==============================================================================
 CSS = """
 <style>
   * { box-sizing: border-box; }
   body { margin:0; font-family: 'Segoe UI', sans-serif; background: #f8f9fa; overflow: hidden; }
   
+  #header-bar {
+    background: #212529; color: #f8f9fa; padding: 6px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; z-index: 200; position: relative;
+  }
+  #header-bar .title { font-weight: bold; font-size: 15px; display: flex; align-items: center; gap: 8px;}
+  #header-bar .instructions { font-size: 12px; color: #adb5bd; }
+
   #toolbar {
     background: #fff; padding: 10px 20px; border-bottom: 1px solid #dee2e6;
     display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05); z-index: 100; position: relative;
   }
   button, .action-btn {
-    background: #f8f9fa; border: 1px solid #ced4da; border-radius: 8px;
-    padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 13px;
+    background: #f8f9fa; border: 1px solid #ced4da; border-radius: 6px;
+    padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 12px;
     transition: all 0.2s; color: #333; display: flex; align-items: center; justify-content: center;
   }
   button:hover, .action-btn:hover { background: #e9ecef; border-color: #adb5bd; }
@@ -79,13 +103,13 @@ CSS = """
   .pdf-btn:hover { background: #9ec5fe; }
 
   #canvas-wrapper {
-    width: 100%; height: 85vh; overflow: auto; position: relative;
+    width: 100%; height: calc(100vh - 85px); overflow: auto; position: relative;
     background-color: #e9ecef; transition: background-color 0.15s;
   }
   #canvas-inner { 
     position: relative; width: 3000px; height: 2000px; 
     background-color: #e9ecef; transition: background-color 0.15s;
-    background-image: radial-gradient(rgba(0,0,0,0.15) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(0,0,0,0.1) 1px, transparent 1px);
     background-size: 20px 20px;
   }
   
@@ -129,7 +153,7 @@ CSS = """
   .link-icon:hover { transform: scale(1.1); background: #0b5ed7; }
 
   #sidebar {
-    position: fixed; right: 20px; top: 80px; width: 280px; background: white; border-radius: 10px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); z-index: 50; max-height: 80vh; overflow-y: auto;
+    position: fixed; right: 20px; top: 100px; width: 280px; background: white; border-radius: 10px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); z-index: 50; max-height: 80vh; overflow-y: auto;
   }
   #sidebar h3 { margin: 0 0 15px 0; font-size: 15px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 10px; }
   #sidebar label { font-size: 11px; color: #777; font-weight: 600; text-transform: uppercase; margin-bottom: 5px; display: block; }
@@ -153,9 +177,14 @@ CSS = """
 """
 
 # ==============================================================================
-# 3. CÓDIGO HTML (Estrutura DOM da Interface)
+# 4. CÓDIGO HTML (Estrutura DOM)
 # ==============================================================================
 HTML_BODY = """
+<div id="header-bar">
+  <div class="title">%%TITULO_APP%%</div>
+  <div class="instructions">ℹ️ %%INSTRUCOES%%</div>
+</div>
+
 <div id="toolbar">
   <button onclick="addShape('rect')">%%BTN_RETANGULO%%</button>
   <button onclick="addShape('diamond')">%%BTN_LOSANGO%%</button>
@@ -260,17 +289,15 @@ HTML_BODY = """
 """
 
 # ==============================================================================
-# 4. CÓDIGO JAVASCRIPT (Lógica de Interação Vetorial e Estilos)
+# 5. CÓDIGO JAVASCRIPT (Lógica de Interação Vetorial e Estilos)
 # ==============================================================================
 JS_SCRIPT = """
 <script>
   let shapes = [];
   let connections = [];
   let canvasBgColor = '#e9ecef';
-  
   let selectedId = null;
-  let selectedType = null; // 'shape', 'conn' ou null (cenário)
-  
+  let selectedType = null; 
   let actionState = null; 
   let dragData = {};
   
@@ -375,7 +402,6 @@ JS_SCRIPT = """
       const contentEl = el.querySelector('.content');
       contentEl.innerText = s.text;
       
-      // Aplicar Estilos de Texto Dinâmicos Computados
       contentEl.style.color = s.textColor || '#333333';
       contentEl.style.fontSize = (s.fontSize || 14) + 'px';
       contentEl.style.fontWeight = s.isBold ? 'bold' : 'normal';
@@ -410,8 +436,8 @@ JS_SCRIPT = """
     renderConnections();
   }
 
-  function getPortCoords(shape, portName) {
-    const offset = 2; 
+  function getPortCoords(shape, portName, isTarget = false, lineThickness = 2.5) {
+    const offset = isTarget ? (lineThickness * 6) : 2; 
     switch(portName) {
       case 'top': return { x: shape.x + shape.width/2, y: shape.y - offset };
       case 'bottom': return { x: shape.x + shape.width/2, y: shape.y + shape.height + offset };
@@ -439,30 +465,27 @@ JS_SCRIPT = """
       const s2 = shapes.find(s => s.id === conn.target);
       if (!s1 || !s2) return;
       
-      const p1 = getPortCoords(s1, conn.sourcePort);
-      const p2 = getPortCoords(s2, conn.targetPort);
+      const thickness = conn.thickness || 2.5;
+      const p1 = getPortCoords(s1, conn.sourcePort, false, thickness);
+      const p2 = getPortCoords(s2, conn.targetPort, true, thickness);
+      
       const c1 = getControlPoint(p1, conn.sourcePort);
       const c2 = getControlPoint(p2, conn.targetPort);
 
       const path = `M ${p1.x},${p1.y} C ${c1.x},${c1.y} ${c2.x},${c2.y} ${p2.x},${p2.y}`;
       
       const color = conn.color || '#495057';
-      const thickness = conn.thickness || 2.5;
       const opacity = conn.opacity !== undefined ? conn.opacity : 1.0;
       
-      // SOLUÇÃO: refX="0" faz a linha prender-se na base e empurra o marcador de forma estável para a frente
       const markerId = `arrow_${conn.id}`;
       defsHTML += `<marker id="${markerId}" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="${color}" /></marker>`;
 
-      // Zona de Clique Invisível ampliada
       const hitArea = document.createElementNS("http://www.w3.org/2000/svg", "path");
       hitArea.setAttribute("d", path); hitArea.setAttribute("class", "hit-area");
       hitArea.addEventListener('mousedown', (e) => { 
-        e.stopPropagation(); 
-        selectConnection(conn.id); 
+        e.stopPropagation(); selectConnection(conn.id); 
       });
 
-      // Flecha Visível Real
       const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
       pathEl.setAttribute("d", path); 
       pathEl.setAttribute("class", "edge-path" + (selectedType === 'conn' && selectedId === conn.id ? " selected" : "")); 
@@ -471,8 +494,7 @@ JS_SCRIPT = """
       pathEl.style.opacity = opacity;
       pathEl.setAttribute("marker-end", `url(#${markerId})`);
 
-      linesGroup.appendChild(hitArea); 
-      linesGroup.appendChild(pathEl);
+      linesGroup.appendChild(hitArea); linesGroup.appendChild(pathEl);
     });
     
     dynamicDefs.innerHTML = defsHTML;
@@ -483,15 +505,12 @@ JS_SCRIPT = """
     const shape = shapes.find(s => s.id === id);
     if (shape) {
       sidebarCanvas.style.display = 'none';
-      sidebarShape.style.display = 'flex'; 
-      sidebarConn.style.display = 'none';
+      sidebarShape.style.display = 'flex'; sidebarConn.style.display = 'none';
       
       document.getElementById('propBgColor').value = shape.bgColor !== 'none' ? shape.bgColor : '#ffffff';
       document.getElementById('propBorderColor').value = shape.borderColor || '#495057';
       document.getElementById('propOpacity').value = shape.opacity !== undefined ? shape.opacity : 1.0;
       document.getElementById('propLink').value = shape.link || '';
-      
-      // Sincronizar painel de textos
       document.getElementById('propTextColor').value = shape.textColor || '#333333';
       document.getElementById('propFontSize').value = shape.fontSize || 14;
       updateTextFormatUIButtons(shape);
@@ -504,8 +523,7 @@ JS_SCRIPT = """
     const conn = connections.find(c => c.id === id);
     if (conn) {
       sidebarCanvas.style.display = 'none';
-      sidebarShape.style.display = 'none'; 
-      sidebarConn.style.display = 'flex';
+      sidebarShape.style.display = 'none'; sidebarConn.style.display = 'flex';
       
       document.getElementById('propLineColor').value = conn.color || '#495057';
       document.getElementById('propLineThickness').value = conn.thickness || 2.5;
@@ -517,8 +535,7 @@ JS_SCRIPT = """
   function deselect() {
     selectedId = null; selectedType = null;
     sidebarCanvas.style.display = 'flex';
-    sidebarShape.style.display = 'none';
-    sidebarConn.style.display = 'none';
+    sidebarShape.style.display = 'none'; sidebarConn.style.display = 'none';
     renderShapes();
   }
 
@@ -529,11 +546,7 @@ JS_SCRIPT = """
   
   function toggleTextProp(prop) {
     const shape = shapes.find(s => s.id === selectedId);
-    if (shape) {
-      shape[prop] = !shape[prop];
-      updateTextFormatUIButtons(shape);
-      renderShapes();
-    }
+    if (shape) { shape[prop] = !shape[prop]; updateTextFormatUIButtons(shape); renderShapes(); }
   }
 
   function updateTextFormatUIButtons(shape) {
@@ -569,7 +582,6 @@ JS_SCRIPT = """
   
   function clearAll() { shapes = []; connections = []; deselect(); }
 
-  // Salvamento e Exportação com Prompt Interativo de Nomes
   function exportJSON() {
     if (shapes.length === 0) return alert("Nenhuma figura para salvar.");
     let filename = prompt("Digite o nome do arquivo do projeto:", "meu_projeto");
@@ -593,23 +605,18 @@ JS_SCRIPT = """
         
         shapes = (data.shapes || []).map(s => ({
             ...s,
-            borderColor: s.borderColor || '#495057',
-            opacity: s.opacity !== undefined ? s.opacity : 1.0,
-            textColor: s.textColor || '#333333',
-            fontSize: s.fontSize || 14,
+            borderColor: s.borderColor || '#495057', opacity: s.opacity !== undefined ? s.opacity : 1.0,
+            textColor: s.textColor || '#333333', fontSize: s.fontSize || 14,
             isBold: !!s.isBold, isItalic: !!s.isItalic, isUnderline: !!s.isUnderline, isStrike: !!s.isStrike
         }));
         
         connections = (data.connections || []).map(c => ({
-            ...c,
-            id: c.id || generateId('conn'),
-            color: c.color || '#495057',
-            thickness: c.thickness || 2.5,
-            opacity: c.opacity !== undefined ? c.opacity : 1.0
+            ...c, id: c.id || generateId('conn'), color: c.color || '#495057',
+            thickness: c.thickness || 2.5, opacity: c.opacity !== undefined ? c.opacity : 1.0
         }));
         
         deselect();
-      } catch (err) { alert("Erro ao ler JSON estrutural."); }
+      } catch (err) { alert("Erro ao ler JSON."); }
     };
     reader.readAsText(file); event.target.value = '';
   }
@@ -618,7 +625,6 @@ JS_SCRIPT = """
     deselect(); if (shapes.length === 0) return alert("Nenhuma figura para exportar.");
     let filename = prompt("Digite o nome do arquivo de imagem:", "fluxograma_imagem");
     if (!filename) return;
-
     const { minX, minY, cropWidth, cropHeight } = getBoundingBox();
     const canvas = await html2canvas(canvasInner, { backgroundColor: canvasBgColor, x: minX, y: minY, width: cropWidth, height: cropHeight, useCORS: true });
     const a = document.createElement('a'); a.download = filename + '.png'; a.href = canvas.toDataURL(); a.click();
@@ -628,27 +634,16 @@ JS_SCRIPT = """
     deselect(); if (shapes.length === 0) return alert("Nenhuma figura para gerar PDF.");
     let filename = prompt("Digite o nome do arquivo PDF:", "documento_fluxograma");
     if (!filename) return;
-    
     const { minX, minY, cropWidth, cropHeight } = getBoundingBox();
     const scaleFactor = 2.5; 
-    const canvas = await html2canvas(canvasInner, { 
-        backgroundColor: canvasBgColor, x: minX, y: minY, 
-        width: cropWidth, height: cropHeight, scale: scaleFactor, useCORS: true 
-    });
-    
+    const canvas = await html2canvas(canvasInner, { backgroundColor: canvasBgColor, x: minX, y: minY, width: cropWidth, height: cropHeight, scale: scaleFactor, useCORS: true });
     const imgData = canvas.toDataURL("image/png", 1.0);
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: cropWidth > cropHeight ? "l" : "p", unit: "px", format: [cropWidth, cropHeight] });
-
     doc.addImage(imgData, 'PNG', 0, 0, cropWidth, cropHeight, undefined, 'FAST');
-
     shapes.forEach(s => {
-      if (s.link) {
-        const url = s.link.startsWith('http') ? s.link : 'https://' + s.link;
-        doc.link(s.x - minX, s.y - minY, s.width, s.height, { url: url });
-      }
+      if (s.link) { const url = s.link.startsWith('http') ? s.link : 'https://' + s.link; doc.link(s.x - minX, s.y - minY, s.width, s.height, { url: url }); }
     });
-
     doc.save(filename + ".pdf");
   }
 
@@ -706,18 +701,28 @@ JS_SCRIPT = """
       if (el) { el.style.width = shape.width + 'px'; el.style.height = shape.height + 'px'; }
       renderConnections();
     } else if (actionState === 'connect') {
-      const s1 = shapes.find(s => s.id === dragData.sourceId); const p1 = getPortCoords(s1, dragData.sourcePort);
+      const s1 = shapes.find(s => s.id === dragData.sourceId); 
+      const p1 = getPortCoords(s1, dragData.sourcePort, false, 2.5);
+      
       let p2 = pos; let tempTargetPort = 'left';
       const targetEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.shape');
+      
       if (targetEl && targetEl.dataset.id !== dragData.sourceId) {
         const targetShape = shapes.find(s => s.id === targetEl.dataset.id);
         const cx = targetShape.x + targetShape.width / 2; const cy = targetShape.y + targetShape.height / 2;
         const dx = pos.x - cx; const dy = pos.y - cy;
         tempTargetPort = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'bottom' : 'top');
-        p2 = getPortCoords(targetShape, tempTargetPort);
+        p2 = getPortCoords(targetShape, tempTargetPort, true, 2.5);
       } else {
         const dx = pos.x - (s1.x + s1.width/2); const dy = pos.y - (s1.y + s1.height/2);
         tempTargetPort = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'left' : 'right') : (dy > 0 ? 'top' : 'bottom');
+        
+        const arrowLen = 2.5 * 6;
+        p2 = { x: pos.x, y: pos.y };
+        if (tempTargetPort === 'left') p2.x -= arrowLen;
+        else if (tempTargetPort === 'right') p2.x += arrowLen;
+        else if (tempTargetPort === 'top') p2.y -= arrowLen;
+        else if (tempTargetPort === 'bottom') p2.y += arrowLen;
       }
       const c1 = getControlPoint(p1, dragData.sourcePort); const c2 = getControlPoint(p2, tempTargetPort);
       const path = `M ${p1.x},${p1.y} C ${c1.x},${c1.y} ${c2.x},${c2.y} ${p2.x},${p2.y}`;
@@ -738,10 +743,8 @@ JS_SCRIPT = """
           if (Math.abs(dx) > Math.abs(dy)) targetPort = dx > 0 ? 'right' : 'left'; else targetPort = dy > 0 ? 'bottom' : 'top';
           
           connections.push({ 
-              id: generateId('conn'),
-              source: dragData.sourceId, sourcePort: dragData.sourcePort, 
-              target: targetId, targetPort: targetPort,
-              color: '#495057', thickness: 2.5, opacity: 1.0
+              id: generateId('conn'), source: dragData.sourceId, sourcePort: dragData.sourcePort, 
+              target: targetId, targetPort: targetPort, color: '#495057', thickness: 2.5, opacity: 1.0
           });
         }
       }
@@ -751,11 +754,8 @@ JS_SCRIPT = """
     renderConnections();
   }
 
-  // Monitor de cliques no fundo vazio para ativar painel do Cenário
   canvasWrapper.addEventListener('mousedown', (e) => {
-    if (e.target === canvasInner || e.target === canvasWrapper || e.target.tagName === 'svg' || e.target.tagName === 'g') {
-      deselect();
-    }
+    if (e.target === canvasInner || e.target === canvasWrapper || e.target.tagName === 'svg' || e.target.tagName === 'g') { deselect(); }
   });
 
   document.addEventListener('keydown', (e) => {
@@ -766,7 +766,7 @@ JS_SCRIPT = """
 """
 
 # ==============================================================================
-# 5. MONTAGEM FINAL DO HTML E RENDERIZAÇÃO STREAMLIT
+# 6. MONTAGEM FINAL
 # ==============================================================================
 html_code = f"""
 <!DOCTYPE html>
@@ -787,8 +787,5 @@ html_code = f"""
 for chave, valor in TEXTOS.items():
     html_code = html_code.replace(f"%%{chave}%%", valor)
 
-st.set_page_config(page_title=TEXTOS["TITULO_PAGINA"], layout="wide")
-st.title(TEXTOS["TITULO_APP"])
-st.markdown(TEXTOS["INSTRUCOES"])
-
-components.html(html_code, height=850, scrolling=False)
+# Renderiza o HTML com altura expandida (agora sem os textos roubando espaço)
+components.html(html_code, height=900, scrolling=False)
