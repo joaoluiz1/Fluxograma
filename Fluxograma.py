@@ -5,10 +5,9 @@ import streamlit.components.v1 as components
 # 1. ÁREA DE EDIÇÃO DE TEXTOS (Altere os valores abaixo conforme desejar)
 # ==============================================================================
 TEXTOS = {
-    # Textos da Página Streamlit
     "TITULO_PAGINA": "Construtor Visual Interativo",
-    "TITULO_APP": "🧩 Construtor Visual Avançado",
-    "INSTRUCOES": "**Instruções:** Adicione figuras. Arraste as bordas azuis para conectar. **Clique em figuras ou linhas para editar suas cores, espessuras e transparência.**",
+    "TITULO_APP": "🧩 Construtor Visual Profissional",
+    "INSTRUCOES": "**Instruções:** Adicione figuras e conecte arrastando as bordas azuis. Clique nos elementos para editá-los. Clique no espaço vazio para alterar a cor do plano de trabalho.",
     
     # Botões da Barra de Ferramentas
     "BTN_RETANGULO": "⬜ Retângulo",
@@ -23,28 +22,35 @@ TEXTOS = {
     "BTN_PDF_EXPORT": "📄 Salvar PDF",
     "BTN_LIMPAR": "🗑 Limpar Tudo",
     
-    # Textos da Barra Lateral (Shapes)
+    # Propriedades do Cenário
+    "TITULO_SIDEBAR_CANVAS": "Propriedades do Cenário",
+    "LBL_CANVAS_BG": "Cor do Plano de Trabalho",
+    
+    # Propriedades de Figuras
     "TITULO_SIDEBAR_SHAPE": "Propriedades da Figura",
     "LBL_BG_COR": "Cor de Fundo",
     "LBL_BORDER_COR": "Cor da Borda",
-    "LBL_OPACITY": "Transparência",
+    "LBL_OPACITY": "Transparência do Elemento",
     "LBL_LINK": "Link (URL)",
     "PLACEHOLDER_LINK": "ex: https://google.com",
     "BTN_ACESSAR_LINK": "🌐 Acessar Link",
     "BTN_EXCLUIR_FIGURA": "🗑 Excluir Figura",
+    
+    # Propriedades de Texto
+    "LBL_TEXT_COLOR": "Cor do Texto",
+    "LBL_TEXT_SIZE": "Tamanho da Fonte",
 
-    # Textos da Barra Lateral (Conexões)
+    # Propriedades de Linhas
     "TITULO_SIDEBAR_CONN": "Propriedades da Linha",
-    "LBL_LINE_COR": "Cor da Linha",
-    "LBL_LINE_THICKNESS": "Espessura",
+    "LBL_LINE_COR": "Cor da Flecha",
+    "LBL_LINE_THICKNESS": "Espessura da Linha",
     "BTN_EXCLUIR_LINHA": "🗑 Excluir Linha",
     
-    # Textos Padrão
     "TEXTO_NOVO_TOPICO": "Novo Tópico"
 }
 
 # ==============================================================================
-# 2. CÓDIGO CSS (Estilos e Visual)
+# 2. CÓDIGO CSS (Estilos visuais do ambiente)
 # ==============================================================================
 CSS = """
 <style>
@@ -54,7 +60,7 @@ CSS = """
   #toolbar {
     background: #fff; padding: 10px 20px; border-bottom: 1px solid #dee2e6;
     display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05); z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); z-index: 100; position: relative;
   }
   button, .action-btn {
     background: #f8f9fa; border: 1px solid #ced4da; border-radius: 8px;
@@ -74,11 +80,14 @@ CSS = """
 
   #canvas-wrapper {
     width: 100%; height: 85vh; overflow: auto; position: relative;
-    background-color: #e9ecef;
-    background-image: radial-gradient(#adb5bd 1px, transparent 1px);
+    background-color: #e9ecef; transition: background-color 0.15s;
+  }
+  #canvas-inner { 
+    position: relative; width: 3000px; height: 2000px; 
+    background-color: #e9ecef; transition: background-color 0.15s;
+    background-image: radial-gradient(rgba(0,0,0,0.15) 1px, transparent 1px);
     background-size: 20px 20px;
   }
-  #canvas-inner { position: relative; width: 3000px; height: 2000px; }
   
   #svg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
   
@@ -93,7 +102,7 @@ CSS = """
     text-align: center; word-break: break-word; font-size: 14px; color: #333;
     padding: 5px; pointer-events: auto; outline: none; font-weight: 600;
   }
-  .content[contenteditable="true"] { cursor: text; background: rgba(255,255,255,0.85); border-radius: 4px; box-shadow: 0 0 5px rgba(0,0,0,0.2); }
+  .content[contenteditable="true"] { cursor: text; background: rgba(255,255,255,0.9); border-radius: 4px; box-shadow: 0 0 5px rgba(0,0,0,0.2); color: #000 !important; }
   
   .resize-handle {
     position: absolute; bottom: -6px; right: -6px; width: 14px; height: 14px;
@@ -120,24 +129,31 @@ CSS = """
   .link-icon:hover { transform: scale(1.1); background: #0b5ed7; }
 
   #sidebar {
-    position: fixed; right: 20px; top: 80px; width: 260px; background: white; border-radius: 10px; padding: 20px; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.1); z-index: 50; max-height: 80vh; overflow-y: auto;
+    position: fixed; right: 20px; top: 80px; width: 280px; background: white; border-radius: 10px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); z-index: 50; max-height: 80vh; overflow-y: auto;
   }
-  #sidebar h3 { margin: 0 0 15px 0; font-size: 16px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-  #sidebar label { font-size: 12px; color: #888; font-weight: 600; text-transform: uppercase; margin-bottom: 5px; display: block; }
-  #sidebar input[type="color"] { width: 100%; height: 35px; border: none; border-radius: 5px; cursor: pointer; padding: 0; }
-  #sidebar input[type="text"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; }
+  #sidebar h3 { margin: 0 0 15px 0; font-size: 15px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+  #sidebar label { font-size: 11px; color: #777; font-weight: 600; text-transform: uppercase; margin-bottom: 5px; display: block; }
+  #sidebar input[type="color"] { width: 100%; height: 35px; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; padding: 0; background: none; }
+  #sidebar input[type="text"], #sidebar input[type="number"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
   #sidebar input[type="range"] { width: 100%; }
   
-  .prop-group { margin-bottom: 12px; }
+  .prop-group { margin-bottom: 14px; }
+  
+  .text-format-group { display: flex; gap: 4px; margin-top: 5px; }
+  .format-btn {
+    flex: 1; height: 32px; font-size: 13px; font-weight: bold; background: #fff;
+    border: 1px solid #ced4da; border-radius: 6px; cursor: pointer; transition: all 0.15s;
+  }
+  .format-btn.active { background: #0d6efd; color: #fff; border-color: #0d6efd; }
 
   .edge-path { fill: none; pointer-events: none; }
-  .edge-path.selected { filter: drop-shadow(0 0 6px rgba(13, 110, 253, 0.8)); }
+  .edge-path.selected { filter: drop-shadow(0 0 6px rgba(13, 110, 253, 0.9)); }
   .hit-area { stroke: transparent; stroke-width: 20; fill: none; cursor: pointer; pointer-events: stroke; }
 </style>
 """
 
 # ==============================================================================
-# 3. CÓDIGO HTML (Estrutura da UI)
+# 3. CÓDIGO HTML (Estrutura DOM da Interface)
 # ==============================================================================
 HTML_BODY = """
 <div id="toolbar">
@@ -171,6 +187,14 @@ HTML_BODY = """
 </div>
 
 <div id="sidebar">
+  <div id="sidebar-canvas" style="display: flex; flex-direction: column;">
+    <h3>%%TITULO_SIDEBAR_CANVAS%%</h3>
+    <div class="prop-group">
+      <label>%%LBL_CANVAS_BG%%</label>
+      <input type="color" id="propCanvasBg" value="#e9ecef" oninput="updateCanvasBg(this.value)" />
+    </div>
+  </div>
+
   <div id="sidebar-shape" style="display: none; flex-direction: column;">
     <h3>%%TITULO_SIDEBAR_SHAPE%%</h3>
     <div class="prop-group">
@@ -183,8 +207,31 @@ HTML_BODY = """
     </div>
     <div class="prop-group">
       <label>%%LBL_OPACITY%%</label>
-      <input type="range" id="propOpacity" min="0.1" max="1.0" step="0.1" oninput="updateShapeProp('opacity', this.value)" />
+      <input type="range" id="propOpacity" min="0.1" max="1.0" step="0.1" oninput="updateShapeProp('opacity', parseFloat(this.value))" />
     </div>
+    
+    <hr style="border:0; border-top:1px solid #eee; margin:15px 0;"/>
+    
+    <div class="prop-group">
+      <label>%%LBL_TEXT_COLOR%%</label>
+      <input type="color" id="propTextColor" oninput="updateShapeProp('textColor', this.value)" />
+    </div>
+    <div class="prop-group">
+      <label>%%LBL_TEXT_SIZE%% (px)</label>
+      <input type="number" id="propFontSize" min="8" max="72" oninput="updateShapeProp('fontSize', parseInt(this.value) || 14)" />
+    </div>
+    <div class="prop-group">
+      <label>Estilo do Texto</label>
+      <div class="text-format-group">
+        <button type="button" class="format-btn" id="btnBold" onclick="toggleTextProp('isBold')">B</button>
+        <button type="button" class="format-btn" id="btnItalic" onclick="toggleTextProp('isItalic')">I</button>
+        <button type="button" class="format-btn" id="btnUnderline" onclick="toggleTextProp('isUnderline')">U</button>
+        <button type="button" class="format-btn" id="btnStrike" onclick="toggleTextProp('isStrike')">S</button>
+      </div>
+    </div>
+    
+    <hr style="border:0; border-top:1px solid #eee; margin:15px 0;"/>
+    
     <div class="prop-group">
       <label>%%LBL_LINK%%</label>
       <input type="text" id="propLink" onblur="updateShapeProp('link', this.value)" placeholder="%%PLACEHOLDER_LINK%%" />
@@ -201,11 +248,11 @@ HTML_BODY = """
     </div>
     <div class="prop-group">
       <label>%%LBL_LINE_THICKNESS%%</label>
-      <input type="range" id="propLineThickness" min="1" max="10" step="0.5" oninput="updateConnProp('thickness', this.value)" />
+      <input type="range" id="propLineThickness" min="1" max="10" step="0.5" oninput="updateConnProp('thickness', parseFloat(this.value))" />
     </div>
     <div class="prop-group">
       <label>%%LBL_OPACITY%%</label>
-      <input type="range" id="propLineOpacity" min="0.1" max="1.0" step="0.1" oninput="updateConnProp('opacity', this.value)" />
+      <input type="range" id="propLineOpacity" min="0.1" max="1.0" step="0.1" oninput="updateConnProp('opacity', parseFloat(this.value))" />
     </div>
     <button class="danger-btn" onclick="deleteSelected()">%%BTN_EXCLUIR_LINHA%%</button>
   </div>
@@ -213,15 +260,16 @@ HTML_BODY = """
 """
 
 # ==============================================================================
-# 4. CÓDIGO JAVASCRIPT (Lógica de Interação e Exportação)
+# 4. CÓDIGO JAVASCRIPT (Lógica de Interação Vetorial e Estilos)
 # ==============================================================================
 JS_SCRIPT = """
 <script>
   let shapes = [];
   let connections = [];
+  let canvasBgColor = '#e9ecef';
   
   let selectedId = null;
-  let selectedType = null; // 'shape' ou 'conn'
+  let selectedType = null; // 'shape', 'conn' ou null (cenário)
   
   let actionState = null; 
   let dragData = {};
@@ -229,18 +277,25 @@ JS_SCRIPT = """
   const canvasInner = document.getElementById('canvas-inner');
   const shapesLayer = document.getElementById('shapes-layer');
   const linesGroup = document.getElementById('lines-group');
-  const sidebar = document.getElementById('sidebar');
+  
+  const sidebarCanvas = document.getElementById('sidebar-canvas');
   const sidebarShape = document.getElementById('sidebar-shape');
   const sidebarConn = document.getElementById('sidebar-conn');
   const canvasWrapper = document.getElementById('canvas-wrapper');
   const dynamicDefs = document.getElementById('dynamic-defs');
 
-  // Gerador de ID Único
   const generateId = (prefix) => prefix + '_' + Date.now() + Math.floor(Math.random()*1000);
 
   function getMousePos(e) {
     const rect = canvasInner.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function updateCanvasBg(val) {
+    canvasBgColor = val;
+    canvasInner.style.backgroundColor = val;
+    canvasWrapper.style.backgroundColor = val;
+    document.getElementById('propCanvasBg').value = val;
   }
 
   function addShape(type) {
@@ -250,6 +305,8 @@ JS_SCRIPT = """
       width: type === 'circle' ? 100 : 160, height: type === 'circle' ? 100 : 80,
       text: '%%TEXTO_NOVO_TOPICO%%', 
       bgColor: '#ffffff', borderColor: '#495057', opacity: 1.0, 
+      textColor: '#333333', fontSize: 14,
+      isBold: false, isItalic: false, isUnderline: false, isStrike: false,
       link: '', imgData: null
     };
     shapes.push(shape);
@@ -267,7 +324,9 @@ JS_SCRIPT = """
       const id = generateId('shape');
       shapes.push({ 
         id, type: 'image', x: 200, y: 200, width: 180, height: 180, 
-        text: '', bgColor: 'none', borderColor: 'transparent', opacity: 1.0, 
+        text: '', bgColor: 'none', borderColor: 'transparent', opacity: 1.0,
+        textColor: '#333333', fontSize: 14,
+        isBold: false, isItalic: false, isUnderline: false, isStrike: false,
         link: '', imgData: event.target.result 
       });
       renderShapes();
@@ -315,6 +374,17 @@ JS_SCRIPT = """
       
       const contentEl = el.querySelector('.content');
       contentEl.innerText = s.text;
+      
+      // Aplicar Estilos de Texto Dinâmicos Computados
+      contentEl.style.color = s.textColor || '#333333';
+      contentEl.style.fontSize = (s.fontSize || 14) + 'px';
+      contentEl.style.fontWeight = s.isBold ? 'bold' : 'normal';
+      contentEl.style.fontStyle = s.isItalic ? 'italic' : 'normal';
+      
+      let decorations = [];
+      if (s.isUnderline) decorations.push('underline');
+      if (s.isStrike) decorations.push('line-through');
+      contentEl.style.textDecoration = decorations.length > 0 ? decorations.join(' ') : 'none';
 
       el.addEventListener('mousedown', (e) => {
         if (e.target.classList.contains('content') && e.target.isContentEditable) return;
@@ -341,7 +411,7 @@ JS_SCRIPT = """
   }
 
   function getPortCoords(shape, portName) {
-    const offset = 4;
+    const offset = 2; 
     switch(portName) {
       case 'top': return { x: shape.x + shape.width/2, y: shape.y - offset };
       case 'bottom': return { x: shape.x + shape.width/2, y: shape.y + shape.height + offset };
@@ -351,7 +421,7 @@ JS_SCRIPT = """
   }
 
   function getControlPoint(p, port) {
-    const tension = 80;
+    const tension = 70;
     let x = p.x, y = p.y;
     if (port === 'right') x = p.x + tension;
     if (port === 'left') x = p.x - tension;
@@ -364,7 +434,6 @@ JS_SCRIPT = """
     linesGroup.innerHTML = '';
     let defsHTML = '';
     
-    // Constrói os marcadores e os caminhos (paths)
     connections.forEach((conn) => {
       const s1 = shapes.find(s => s.id === conn.source);
       const s2 = shapes.find(s => s.id === conn.target);
@@ -381,11 +450,11 @@ JS_SCRIPT = """
       const thickness = conn.thickness || 2.5;
       const opacity = conn.opacity !== undefined ? conn.opacity : 1.0;
       
-      // Cria marcador de seta único para esta cor
+      // SOLUÇÃO: refX="0" faz a linha prender-se na base e empurra o marcador de forma estável para a frente
       const markerId = `arrow_${conn.id}`;
-      defsHTML += `<marker id="${markerId}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="${color}" /></marker>`;
+      defsHTML += `<marker id="${markerId}" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="${color}" /></marker>`;
 
-      // Hit Area (Invisível para facilitar o clique)
+      // Zona de Clique Invisível ampliada
       const hitArea = document.createElementNS("http://www.w3.org/2000/svg", "path");
       hitArea.setAttribute("d", path); hitArea.setAttribute("class", "hit-area");
       hitArea.addEventListener('mousedown', (e) => { 
@@ -393,7 +462,7 @@ JS_SCRIPT = """
         selectConnection(conn.id); 
       });
 
-      // Linha Visível
+      // Flecha Visível Real
       const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
       pathEl.setAttribute("d", path); 
       pathEl.setAttribute("class", "edge-path" + (selectedType === 'conn' && selectedId === conn.id ? " selected" : "")); 
@@ -413,13 +482,19 @@ JS_SCRIPT = """
     selectedId = id; selectedType = 'shape';
     const shape = shapes.find(s => s.id === id);
     if (shape) {
-      sidebar.style.display = 'block';
-      sidebarShape.style.display = 'flex'; sidebarConn.style.display = 'none';
+      sidebarCanvas.style.display = 'none';
+      sidebarShape.style.display = 'flex'; 
+      sidebarConn.style.display = 'none';
       
       document.getElementById('propBgColor').value = shape.bgColor !== 'none' ? shape.bgColor : '#ffffff';
       document.getElementById('propBorderColor').value = shape.borderColor || '#495057';
       document.getElementById('propOpacity').value = shape.opacity !== undefined ? shape.opacity : 1.0;
       document.getElementById('propLink').value = shape.link || '';
+      
+      // Sincronizar painel de textos
+      document.getElementById('propTextColor').value = shape.textColor || '#333333';
+      document.getElementById('propFontSize').value = shape.fontSize || 14;
+      updateTextFormatUIButtons(shape);
     }
     renderShapes();
   }
@@ -428,25 +503,44 @@ JS_SCRIPT = """
     selectedId = id; selectedType = 'conn';
     const conn = connections.find(c => c.id === id);
     if (conn) {
-      sidebar.style.display = 'block';
-      sidebarShape.style.display = 'none'; sidebarConn.style.display = 'flex';
+      sidebarCanvas.style.display = 'none';
+      sidebarShape.style.display = 'none'; 
+      sidebarConn.style.display = 'flex';
       
       document.getElementById('propLineColor').value = conn.color || '#495057';
       document.getElementById('propLineThickness').value = conn.thickness || 2.5;
       document.getElementById('propLineOpacity').value = conn.opacity !== undefined ? conn.opacity : 1.0;
     }
-    renderShapes(); // re-render para atualizar o visual de seleção
+    renderShapes();
   }
 
   function deselect() {
     selectedId = null; selectedType = null;
-    sidebar.style.display = 'none';
+    sidebarCanvas.style.display = 'flex';
+    sidebarShape.style.display = 'none';
+    sidebarConn.style.display = 'none';
     renderShapes();
   }
 
   function updateShapeProp(field, value) {
     const shape = shapes.find(s => s.id === selectedId);
     if (shape) { shape[field] = value; renderShapes(); }
+  }
+  
+  function toggleTextProp(prop) {
+    const shape = shapes.find(s => s.id === selectedId);
+    if (shape) {
+      shape[prop] = !shape[prop];
+      updateTextFormatUIButtons(shape);
+      renderShapes();
+    }
+  }
+
+  function updateTextFormatUIButtons(shape) {
+    document.getElementById('btnBold').classList.toggle('active', !!shape.isBold);
+    document.getElementById('btnItalic').classList.toggle('active', !!shape.isItalic);
+    document.getElementById('btnUnderline').classList.toggle('active', !!shape.isUnderline);
+    document.getElementById('btnStrike').classList.toggle('active', !!shape.isStrike);
   }
   
   function updateConnProp(field, value) {
@@ -475,13 +569,14 @@ JS_SCRIPT = """
   
   function clearAll() { shapes = []; connections = []; deselect(); }
 
-  // Funções de Exportação com Nomenclatura Ativa
+  // Salvamento e Exportação com Prompt Interativo de Nomes
   function exportJSON() {
     if (shapes.length === 0) return alert("Nenhuma figura para salvar.");
-    let filename = prompt("Digite o nome do arquivo:", "meu_projeto");
-    if (!filename) return; // Cancela se o usuário fechar
+    let filename = prompt("Digite o nome do arquivo do projeto:", "meu_projeto");
+    if (!filename) return; 
     
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ shapes, connections }));
+    const projectData = { canvasBgColor, shapes, connections };
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(projectData));
     const a = document.createElement('a'); a.href = dataStr; a.download = filename + ".json"; a.click();
   }
 
@@ -493,46 +588,51 @@ JS_SCRIPT = """
       try {
         const data = JSON.parse(e.target.result);
         
-        // Garante compatibilidade com arquivos JSON antigos
+        if(data.canvasBgColor) updateCanvasBg(data.canvasBgColor);
+        else updateCanvasBg('#e9ecef');
+        
         shapes = (data.shapes || []).map(s => ({
             ...s,
             borderColor: s.borderColor || '#495057',
-            opacity: s.opacity !== undefined ? s.opacity : 1.0
+            opacity: s.opacity !== undefined ? s.opacity : 1.0,
+            textColor: s.textColor || '#333333',
+            fontSize: s.fontSize || 14,
+            isBold: !!s.isBold, isItalic: !!s.isItalic, isUnderline: !!s.isUnderline, isStrike: !!s.isStrike
         }));
         
         connections = (data.connections || []).map(c => ({
             ...c,
-            id: c.id || generateId('conn'), // injeta ID se não existir
+            id: c.id || generateId('conn'),
             color: c.color || '#495057',
             thickness: c.thickness || 2.5,
             opacity: c.opacity !== undefined ? c.opacity : 1.0
         }));
         
         deselect();
-      } catch (err) { alert("Erro ao ler JSON."); }
+      } catch (err) { alert("Erro ao ler JSON estrutural."); }
     };
     reader.readAsText(file); event.target.value = '';
   }
 
   async function exportImage() {
-    deselect(); if (shapes.length === 0) return alert("Nenhuma figura para salvar.");
-    let filename = prompt("Digite o nome do arquivo da imagem:", "meu_mapa");
+    deselect(); if (shapes.length === 0) return alert("Nenhuma figura para exportar.");
+    let filename = prompt("Digite o nome do arquivo de imagem:", "fluxograma_imagem");
     if (!filename) return;
 
     const { minX, minY, cropWidth, cropHeight } = getBoundingBox();
-    const canvas = await html2canvas(canvasInner, { backgroundColor: "#e9ecef", x: minX, y: minY, width: cropWidth, height: cropHeight, useCORS: true });
+    const canvas = await html2canvas(canvasInner, { backgroundColor: canvasBgColor, x: minX, y: minY, width: cropWidth, height: cropHeight, useCORS: true });
     const a = document.createElement('a'); a.download = filename + '.png'; a.href = canvas.toDataURL(); a.click();
   }
 
   async function exportPDF() {
-    deselect(); if (shapes.length === 0) return alert("Nenhuma figura para salvar.");
-    let filename = prompt("Digite o nome do arquivo PDF:", "mapa_interativo");
+    deselect(); if (shapes.length === 0) return alert("Nenhuma figura para gerar PDF.");
+    let filename = prompt("Digite o nome do arquivo PDF:", "documento_fluxograma");
     if (!filename) return;
     
     const { minX, minY, cropWidth, cropHeight } = getBoundingBox();
-    const scaleFactor = 3; 
+    const scaleFactor = 2.5; 
     const canvas = await html2canvas(canvasInner, { 
-        backgroundColor: "#e9ecef", x: minX, y: minY, 
+        backgroundColor: canvasBgColor, x: minX, y: minY, 
         width: cropWidth, height: cropHeight, scale: scaleFactor, useCORS: true 
     });
     
@@ -577,13 +677,12 @@ JS_SCRIPT = """
   function startConnect(e, sourceId, sourcePort) {
     e.preventDefault(); e.stopPropagation(); actionState = 'connect'; dragData = { sourceId, sourcePort };
     
-    // Gerar marcador dinâmico azul temporário para o momento de arrastar
     const defs = document.getElementById('dynamic-defs');
-    defs.innerHTML += `<marker id="temp_arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0d6efd" /></marker>`;
+    defs.innerHTML += `<marker id="temp_arrow" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0d6efd" /></marker>`;
     
     const tempLine = document.createElementNS("http://www.w3.org/2000/svg", "path");
     tempLine.setAttribute("id", "temp-line"); tempLine.setAttribute("class", "edge-path");
-    tempLine.setAttribute("stroke", "#0d6efd"); tempLine.setAttribute("stroke-dasharray", "6,6");
+    tempLine.setAttribute("stroke", "#0d6efd"); tempLine.setAttribute("stroke-dasharray", "5,5");
     tempLine.setAttribute("stroke-width", "2.5");
     tempLine.setAttribute("marker-end", "url(#temp_arrow)");
     linesGroup.appendChild(tempLine);
@@ -638,7 +737,6 @@ JS_SCRIPT = """
           let targetPort = 'left'; const dx = getMousePos(e).x - cx; const dy = getMousePos(e).y - cy;
           if (Math.abs(dx) > Math.abs(dy)) targetPort = dx > 0 ? 'right' : 'left'; else targetPort = dy > 0 ? 'bottom' : 'top';
           
-          // Adiciona a conexão com ID próprio e propriedades padrão
           connections.push({ 
               id: generateId('conn'),
               source: dragData.sourceId, sourcePort: dragData.sourcePort, 
@@ -653,8 +751,11 @@ JS_SCRIPT = """
     renderConnections();
   }
 
-  canvasInner.addEventListener('mousedown', (e) => {
-    if (e.target === canvasInner || e.target === canvasWrapper || e.target.tagName === 'svg' || e.target.tagName === 'g') deselect();
+  // Monitor de cliques no fundo vazio para ativar painel do Cenário
+  canvasWrapper.addEventListener('mousedown', (e) => {
+    if (e.target === canvasInner || e.target === canvasWrapper || e.target.tagName === 'svg' || e.target.tagName === 'g') {
+      deselect();
+    }
   });
 
   document.addEventListener('keydown', (e) => {
@@ -667,7 +768,6 @@ JS_SCRIPT = """
 # ==============================================================================
 # 5. MONTAGEM FINAL DO HTML E RENDERIZAÇÃO STREAMLIT
 # ==============================================================================
-
 html_code = f"""
 <!DOCTYPE html>
 <html>
